@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SPARK X ULTRA • PREDICTOR</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --neon-cyan: #00f2ff;
+    --neon-purple: #7000ff;
+    --neon-green: #00ff88;
+    --neon-red: #ff0055;
+    --glass: rgba(0, 0, 0, 0.8);
+  }
+
+  * {
+    box-sizing: border-box;
+    touch-action: none;
+    margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    height: 100vh; overflow: hidden;
+    background: #000;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; z-index: 1; }
+
+  /* Main Controller Container */
+  #core {
+    position: fixed; right: 15px; bottom: 100px;
+    width: 190px; z-index: 99999;
+    user-select: none; cursor: move;
+    perspective: 1000px;
+  }
+
+  /* Animated Neon Border Box */
+  .main-panel {
+    position: relative;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+
+  /* Glowing Rotating Border Effect */
+  .main-panel::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: conic-gradient(transparent, transparent, transparent, var(--neon-cyan));
+    animation: rotateBorder 4s linear infinite;
+    z-index: -1;
+  }
+
+  @keyframes rotateBorder {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .main-panel-inner {
+    background: #0a0a0a;
+    border-radius: 15px;
+    padding: 10px;
+  }
+
+  /* Header Styling */
+  .brand-header {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px; font-weight: 900;
+    color: #fff; letter-spacing: 2px;
+    text-shadow: 0 0 10px var(--neon-cyan);
+    margin-bottom: 10px;
+  }
+
+  /* Prediction Display */
+  #prediction-box {
+    height: 80px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 10px 0;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Scanning Line Animation */
+  #prediction-box::after {
+    content: '';
+    position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 15px var(--neon-cyan);
+    animation: scan 2s linear infinite;
+  }
+
+  @keyframes scan {
+    0% { top: 0; } 100% { top: 100%; }
+  }
+
+  .res-label { font-size: 10px; color: #aaa; text-transform: uppercase; margin-bottom: 5px; }
+  
+  .bs-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 32px; font-weight: 900;
+    transition: all 0.4s ease;
+  }
+  
+  .big { color: var(--neon-green); text-shadow: 0 0 20px var(--neon-green); }
+  .small { color: var(--neon-red); text-shadow: 0 0 20px var(--neon-red); }
+  .wait { color: #555; font-size: 18px; }
+
+  /* Circular Timer Overlay */
+  .timer-circle {
+    position: absolute; top: -15px; right: -15px;
+    width: 50px; height: 50px;
+    background: #000; border-radius: 50%;
+    border: 3px solid var(--neon-purple);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold; color: #fff;
+    box-shadow: 0 0 15px var(--neon-purple);
+    z-index: 100;
+  }
+
+  /* Telegram Button Styling */
+  .tg-link {
+    position: fixed; bottom: 20px; left: 20px;
+    z-index: 100000; text-decoration: none;
+  }
+
+  .tg-btn {
+    background: linear-gradient(135deg, #0088cc, #00c2ff);
+    color: white; padding: 12px 20px; border-radius: 12px;
+    font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: bold;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 5px 15px rgba(0, 136, 204, 0.4);
+    border: 1px solid rgba(255,255,255,0.2);
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .status-dot {
+    width: 8px; height: 8px; background: var(--neon-green);
+    border-radius: 50%; display: inline-block;
+    margin-right: 5px; animation: blink 1s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* New Transparent Link Style */
+  .win-hint {
+    text-decoration: none;
+    color: var(--neon-green);
+    font-size: 9px;
+    opacity: 0.4;
+    display: block;
+    margin-top: 5px;
+    letter-spacing: 1px;
+    font-weight: bold;
+    transition: opacity 0.3s;
+  }
+  .win-hint:active { opacity: 1; }
+</style>
+</head>
+
+<body onload="initSpark()">
+
+<iframe src="https://bdg3.vip//#/register?invitationCode=3842220468206"></iframe>
+
+<a href="https://t.me/VIPTEAM_GAMECHANGER99" class="tg-link" target="_blank">
+  <div class="tg-btn">
+    <span class="status-dot"></span> JOIN SPARK X ULTRA 
+  </div>
+</a>
+
+<div id="core">
+  <div class="timer-circle" id="timer">30</div>
+  
+  <div class="main-panel">
+    <div class="main-panel-inner">
+      <div class="brand-header">SPARK X</div>
+      <div style="font-size: 9px; color: var(--neon-cyan); letter-spacing: 1px; margin-bottom: 5px;">WINGO 30S ANALYSIS</div>
+      
+      <div id="prediction-box">
+        <div class="res-label">Target Result</div>
+        <div id="bs-display" class="bs-text wait">INITIALIZING</div>
+      </div>
+      
+      <div style="font-size: 10px; color: #444;">ALGORITHM V4.2 PREMIUM</div>
+      
+      <!-- New Clickable Text -->
+      <a href="https://cybernexspark-afk.github.io/VIP-ACCESS-PAYMENT-PAGE-2/" class="win-hint">99% Win Click Here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const core = document.getElementById('core');
+  const timerEl = document.getElementById('timer');
+  const bsDisplay = document.getElementById('bs-display');
+
+  // DRAG LOGIC
+  let isDragging = false;
+  let offset = { x: 0, y: 0 };
+
+  core.addEventListener('touchstart', (e) => {
+    isDragging = true;
+    const touch = e.touches[0];
+    offset.x = touch.clientX - core.offsetLeft;
+    offset.y = touch.clientY - core.offsetTop;
+  });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const touch = e.touches[0];
+    core.style.left = (touch.clientX - offset.x) + 'px';
+    core.style.top = (touch.clientY - offset.y) + 'px';
+    core.style.bottom = 'auto';
+    core.style.right = 'auto';
+  });
+
+  document.addEventListener('touchend', () => { isDragging = false; });
+
+  function initSpark() {
+    setInterval(() => {
+      const now = new Date();
+      const seconds = now.getSeconds();
+      const remaining = 30 - (seconds % 30);
+      
+      timerEl.textContent = remaining;
+
+      if (remaining <= 5) {
+        // Lock Period
+        timerEl.style.borderColor = "var(--neon-red)";
+        timerEl.style.boxShadow = "0 0 15px var(--neon-red)";
+        bsDisplay.textContent = "LOCKED";
+        bsDisplay.className = "bs-text wait";
+      } else {
+        // Prediction Period
+        timerEl.style.borderColor = "var(--neon-purple)";
+        timerEl.style.boxShadow = "0 0 15px var(--neon-purple)";
+        
+        // Logical prediction based on time-slice
+        const timeBlock = Math.floor(now.getTime() / 30000);
+        const predictionSeed = (timeBlock * 777) % 100;
+        
+        if (predictionSeed > 48) {
+          bsDisplay.textContent = "";
+          bsDisplay.className = "bs-text big";
+        } else {
+          bsDisplay.textContent = "";
+          bsDisplay.className = "bs-text small";
+        }
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
